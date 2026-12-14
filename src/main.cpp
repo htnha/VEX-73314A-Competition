@@ -107,8 +107,6 @@ double WheelRadius = 2;
 double TrackWidth = 13.5;
 double CurrentLiftPosition = 0;
 bool IsSpinning = false;
-bool LastB = false;
-bool LastY = false;
 bool Team = false;
 bool Side = false;
 bool Take = true;
@@ -200,17 +198,13 @@ void RightMotorController(){
 }
 
 void ToggleController(){
-  bool NowB = Controller1.ButtonB.pressing();
-  if(NowB && !LastB){         
-    IsSpinning = !IsSpinning;  
-    if(IsSpinning){
-      MotorToggle.spin(forward);
-    }
-    else{ 
-      MotorToggle.stop();
-    }
+  IsSpinning = !IsSpinning;
+  if(IsSpinning){
+    MotorToggle.spin(forward);
   }
-  LastB = NowB;
+  else{
+    MotorToggle.stop();
+  }
 }
 
 void ClawController(){
@@ -238,17 +232,13 @@ void LiftController(){
 }
 
 void ClawPositionController(){
-  bool NowY = Controller1.ButtonY.pressing();
-  if(!LastY && NowY){
-    if(Take){
-      MotorClawPosition.spinFor(reverse, 450, degrees, false);
-    }
-    else if(!Take){
-      MotorClawPosition.spinFor(forward, 450, degrees, false);
-    }
-    Take = !Take;
+  if(Take){
+    MotorClawPosition.spinFor(reverse, 450, degrees, false);
   }
-  LastY = NowY;
+  else{
+    MotorClawPosition.spinFor(forward, 450, degrees, false);
+  }
+  Take = !Take;
 }
 
 void Controller(){
@@ -258,8 +248,6 @@ void Controller(){
     RightMotorController();
     ClawController();
     LiftController();
-    ToggleController();
-    ClawPositionController();
     wait(20, msec);
   }
 }
@@ -419,26 +407,34 @@ void ControllerDisplay(){
   }
 }
 
-void Up(){
-  Team = !Team;
-}
-
-void Left(){
-  Side = !Side;
-}
-
-void Right(){
-  Skills = !Skills;
-}
-
 void preAutonomous(void){
   // actions to do when the program starts
   Declaration();
   thread PreAutonomousDisplayThread = thread(PreAutonomousDisplay);
   thread ControllerDisplayThread = thread(ControllerDisplay);
-  Controller1.ButtonUp.pressed(Up);
-  Controller1.ButtonLeft.pressed(Left);
-  Controller1.ButtonRight.pressed(Right);
+  Controller1.ButtonB.pressed(ToggleController);
+  Controller1.ButtonY.pressed(ClawPositionController);
+  while(!Competition.isEnabled()){
+    if(Controller1.ButtonUp.pressing() && !Team){
+      Team = true;
+    }
+    else if(Controller1.ButtonUp.pressing() && Team){
+      Team = false;
+    }
+    if(Controller1.ButtonLeft.pressing() && !Side){
+      Side = true;
+    }
+    else if(Controller1.ButtonLeft.pressing() && Side){
+      Side = false;
+    }
+    if(Controller1.ButtonRight.pressing() && !Skills){
+      Skills = true;
+    }
+    else if(Controller1.ButtonRight.pressing() && Skills){
+      Skills = false;
+    }
+    wait(0.15, seconds);
+  }
 }
 
 void autonomous(void){
