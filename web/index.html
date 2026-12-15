@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX 73314A Competition code</title>
+<meta name="claude:search" content="Open-source competition code page for VEX V5 robotics team 73314A. Visitors read the full VEXcode V5 C++ source with syntax highlighting, see the motor port map and controller buttons, and copy the code or the VEXcode project file. Dark robotics look with red accents, like a GitHub repository page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#0d0d10);--ink:light-dark(#141418,#ececf0);--mute:light-dark(#55555f,#a0a0ab);--card:light-dark(#fff,#17171c);--line:light-dark(#dcdce2,#2a2a32);--red:#e0262f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:#0d0d10;color:#fff;border-bottom:6px solid var(--red)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header .w{padding-top:40px;padding-bottom:36px;display:grid;gap:28px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
+h1,h2{font-family:"Chakra Petch",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h1 b{color:var(--red)}
+header p{color:#c9c9d2;max-width:60ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #444;background:#1c1c22;color:#fff;cursor:pointer}
+button.p{background:var(--red);border-color:var(--red)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg{width:100%;height:auto}
+main .w{display:grid;gap:28px;padding-top:32px;padding-bottom:48px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+h2{font-size:24px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.side{display:grid;gap:20px;align-content:start}
+.code{padding:0;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.bar strong{font-family:"JetBrains Mono",monospace;font-size:14px}
+.bar button{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:0;max-height:80vh}pre code.hljs{font:13.5px/1.6 "JetBrains Mono",monospace;padding:16px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mute);font-size:14px}
+@media(max-width:860px){header .w,main .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<div>
+<h1>VEX V5 · Team <b>73314A</b><br>Competition code</h1>
+<p>Mã nguồn thi đấu mở của đội 73314A, viết bằng VEXcode V5 C++. Ai cũng có thể xem, sao chép và học hỏi theo giấy phép MIT.<br><i>Open-source competition code of team 73314A (VEXcode V5 C++, MIT license).</i></p>
+<div class="btns">
+<button class="p" id="cpCpp">Copy code C++</button>
+<button id="cpV5">Copy file Competition.v5cpp</button>
+</div>
+</div>
+<svg viewBox="0 0 420 260" role="img" aria-label="Sơ đồ robot nhìn từ trên: claw phía trước, cascade lift ở giữa, toggle phía sau, motor 1-9">
+<rect x="60" y="40" width="300" height="180" rx="14" fill="#1c1c22" stroke="#e0262f" stroke-width="3"/>
+<g fill="#33333d" stroke="#777"><rect x="40" y="55" width="22" height="50" rx="5"/><rect x="40" y="155" width="22" height="50" rx="5"/><rect x="358" y="55" width="22" height="50" rx="5"/><rect x="358" y="155" width="22" height="50" rx="5"/></g>
+<rect x="300" y="80" width="70" height="100" rx="8" fill="#e0262f"/>
+<text x="335" y="125" fill="#fff" font-family="Chakra Petch" font-size="15" text-anchor="middle">CLAW</text>
+<text x="335" y="145" fill="#fff" font-family="Inter" font-size="11" text-anchor="middle">P8 · P9</text>
+<rect x="165" y="70" width="90" height="120" rx="8" fill="#3a3a46"/>
+<text x="210" y="125" fill="#fff" font-family="Chakra Petch" font-size="15" text-anchor="middle">LIFT</text>
+<text x="210" y="145" fill="#ccc" font-family="Inter" font-size="11" text-anchor="middle">P5 · P6</text>
+<rect x="70" y="95" width="70" height="70" rx="35" fill="#3a3a46"/>
+<text x="105" y="128" fill="#fff" font-family="Chakra Petch" font-size="13" text-anchor="middle">TOGGLE</text>
+<text x="105" y="145" fill="#ccc" font-family="Inter" font-size="11" text-anchor="middle">P7</text>
+<text x="51" y="35" fill="#aaa" font-family="Inter" font-size="11" text-anchor="middle">P1 P2</text>
+<text x="369" y="35" fill="#aaa" font-family="Inter" font-size="11" text-anchor="middle">P3 P4</text>
+<text x="400" y="250" fill="#e0262f" font-family="Inter" font-size="12" text-anchor="end">trước / front →</text>
+</svg>
+</div></header>
+<main><div class="w">
+<div class="side">
+<section><h2>Cổng motor</h2>
+<table><tr><th>Cổng</th><th>Thiết bị</th></tr>
+<tr><td>1, 2</td><td>Bánh trái (motor 2 đảo chiều)</td></tr>
+<tr><td>3, 4</td><td>Bánh phải (motor 3 đảo chiều)</td></tr>
+<tr><td>5, 6</td><td>Cascade lift (motor 6 đảo chiều)</td></tr>
+<tr><td>7</td><td>Toggle phía sau</td></tr>
+<tr><td>8</td><td>Kẹp (claw)</td></tr>
+<tr><td>9</td><td>Xoay vị trí kẹp</td></tr></table>
+<p class="note">Tất cả hộp số 18:1 (green).</p></section>
+<section><h2>Nút điều khiển</h2>
+<table><tr><th>Nút</th><th>Chức năng</th></tr>
+<tr><td>Axis 3 / 1</td><td>Tiến lùi / rẽ (arcade, 50%)</td></tr>
+<tr><td>L1 / L2</td><td>Nâng / hạ lift</td></tr>
+<tr><td>R1 / R2</td><td>Mở / đóng kẹp</td></tr>
+<tr><td>B</td><td>Bật/tắt toggle quay</td></tr>
+<tr><td>Y</td><td>Xoay kẹp 450° qua lại</td></tr></table></section>
+<section><h2>Chọn auto trước trận</h2>
+<table><tr><th>Nút</th><th>Chọn</th></tr>
+<tr><td>Up</td><td>RED ↔ BLUE</td></tr>
+<tr><td>Left</td><td>LEFT ↔ RIGHT</td></tr>
+<tr><td>Right</td><td>AUTO ↔ SKILLS</td></tr></table>
+<p class="note">Toggle: xanh xoay 90°, đỏ xoay 180°. AutoMatch chạy theo đội và vị trí; AutoSkill chạy AutoRight.</p></section>
+<section><h2>Mở bằng VEXcode</h2>
+<p class="note" style="margin:0">Bấm "Copy file Competition.v5cpp", dán vào Notepad, lưu với tên <b>Competition.v5cpp</b> (chọn "All files"), rồi mở bằng VEXcode V5 4.60 trở lên.</p></section>
+</div>
+<section class="code">
+<div class="bar"><strong>src/main.cpp</strong><button id="cpCpp2">Copy</button></div>
+<pre><code class="language-cpp" id="src">#pragma region VEXcode Generated Robot Configuration
+// Make sure all required headers are included.
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;math.h&gt;
+#include &lt;string.h&gt;
+
+
+#include "vex.h"
+
+using namespace vex;
+
+// Brain should be defined by default
+brain Brain;
+
+
+// START V5 MACROS
+#define waitUntil(condition)                                                   \
+  do {                                                                         \
+    wait(5, msec);                                                             \
+  } while (!(condition))
+
+#define repeat(iterations)                                                     \
+  for (int iterator = 0; iterator &lt; iterations; iterator++)
+// END V5 MACROS
+
+
+// Robot configuration code.
+controller Controller1 = controller(primary);
+motor MotorGroupLeftMotorA = motor(PORT1, ratio18_1, false);
+motor MotorGroupLeftMotorB = motor(PORT2, ratio18_1, true);
+motor_group MotorGroupLeft = motor_group(MotorGroupLeftMotorA, MotorGroupLeftMotorB);
+
+motor MotorGroupRightMotorA = motor(PORT3, ratio18_1, true);
+motor MotorGroupRightMotorB = motor(PORT4, ratio18_1, false);
+motor_group MotorGroupRight = motor_group(MotorGroupRightMotorA, MotorGroupRightMotorB);
+
+motor MotorClawPosition = motor(PORT9, ratio18_1, false);
+
+motor MotorToggle = motor(PORT7, ratio18_1, false);
+
+motor MotorClaw = motor(PORT8, ratio18_1, false);
+
+motor MotorLiftMotorA = motor(PORT5, ratio18_1, false);
+motor MotorLiftMotorB = motor(PORT6, ratio18_1, true);
+motor_group MotorLift = motor_group(MotorLiftMotorA, MotorLiftMotorB);
+
+
+
+// generating and setting random seed
+void initializeRandomSeed(){
+  int systemTime = Brain.Timer.systemHighResolution();
+  double batteryCurrent = Brain.Battery.current();
+  double batteryVoltage = Brain.Battery.voltage(voltageUnits::mV);
+
+  // Combine these values into a single integer
+  int seed = int(batteryVoltage + batteryCurrent * 100) + systemTime;
+
+  // Set the seed
+  srand(seed);
+}
+
+
+
+void vexcodeInit() {
+
+  //Initializing random seed.
+  initializeRandomSeed(); 
+}
+
+
+// Helper to make playing sounds from the V5 in VEXcode easier and
+// keeps the code cleaner by making it clear what is happening.
+void playVexcodeSound(const char *soundName) {
+  printf("VEXPlaySound:%s\n", soundName);
+  wait(5, msec);
+}
+
+
+
+// define variable for remote controller enable/disable
+bool RemoteControlCodeEnabled = true;
+
+#pragma endregion VEXcode Generated Robot Configuration
+
+// ----------------------------------------------------------------------------
+//                                                                            
+//    Project:                                               
+//    Author:
+//    Created:
+//    Configuration:        
+//                                                                            
+// ----------------------------------------------------------------------------
+
+// Include the V5 Library
+#include "vex.h"
+
+// Allows for easier use of the VEX Library
+using namespace vex;
+
+// Begin project code
+
+int LeftSpeed, RightSpeed;
+double MaxLiftHeight;
+double WheelRadius = 2;
+double TrackWidth = 13.5;
+double CurrentLiftPosition = 0;
+bool IsSpinning = false;
+bool LastB = false;
+bool LastY = false;
+bool Team = false;
+bool Side = false;
+bool Take = true;
+bool AutoTake = true;
+bool Skills = false;
+bool Holding = true;
+competition Competition;
+
+void DriveDeclaration(){
+  MotorGroupLeft.setStopping(brake);
+  MotorGroupLeft.stop();
+  MotorGroupRight.setStopping(brake);
+  MotorGroupRight.stop();
+}
+
+void LiftDeclaration(){
+  MotorLift.setStopping(hold);
+  MotorLift.stop();
+  MotorLift.setVelocity(60, percent);
+  MotorLift.setMaxTorque(100, percent);
+  MotorLift.resetPosition();  
+}
+
+void ToggleDeclaration(){
+  MotorToggle.setVelocity(80, percent);
+  MotorToggle.setStopping(brake);
+  MotorToggle.stop();
+}
+
+void ClawDeclaration(){
+  MotorClaw.setVelocity(80, percent);
+  MotorClaw.setStopping(brake);
+  MotorClaw.stop();
+}
+
+void ClawPositionDeclaration(){
+  MotorClawPosition.setMaxTorque(100, percent);
+  MotorClawPosition.setVelocity(90, percent);
+  MotorClawPosition.setStopping(hold);
+  MotorClawPosition.stop();
+}
+
+void Declaration(){
+  RemoteControlCodeEnabled = false;
+  DriveDeclaration();
+  LiftDeclaration();
+  ClawDeclaration();
+  ToggleDeclaration();
+  ClawPositionDeclaration();
+}
+
+void Display(){
+  while(1){
+    Controller1.Screen.setCursor(3, 3);
+    Controller1.Screen.print("73314A      ");
+    wait(500, msec);
+  }
+}
+
+void PreAutonomousDisplay(){
+  Brain.Screen.clearScreen();
+  Brain.Screen.setCursor(1, 6);
+  Brain.Screen.print("PreAutonomous");
+}
+
+void Calculate(){
+  LeftSpeed = Controller1.Axis3.position() + Controller1.Axis1.position();
+  RightSpeed = Controller1.Axis3.position() - Controller1.Axis1.position();
+}
+
+void LeftMotorController(){
+  if(abs(LeftSpeed) &gt; 2){
+      MotorGroupLeft.setVelocity(LeftSpeed * 0.5, percent);
+      MotorGroupLeft.spin(forward);
+    }
+    else{
+      MotorGroupLeft.stop();
+    }
+}
+
+void RightMotorController(){
+  if(abs(RightSpeed) &gt; 2){
+      MotorGroupRight.setVelocity(RightSpeed * 0.5, percent);
+      MotorGroupRight.spin(forward);
+    }
+    else{
+      MotorGroupRight.stop();
+    }
+}
+
+void ToggleController(){
+  bool NowB = Controller1.ButtonB.pressing();
+  if(NowB &amp;&amp; !LastB){         
+    IsSpinning = !IsSpinning;  
+    if(IsSpinning){
+      MotorToggle.spin(forward);
+    }
+    else{ 
+      MotorToggle.stop();
+    }
+  }
+  LastB = NowB;
+}
+
+void ClawController(){
+  if(Controller1.ButtonR1.pressing()){
+    MotorClaw.spin(reverse);
+  }
+  else if(Controller1.ButtonR2.pressing()){
+    MotorClaw.spin(forward);
+  }
+  else{
+    MotorClaw.stop();
+  }
+}
+
+void LiftController(){
+  if(Controller1.ButtonL1.pressing()){
+    MotorLift.spin(forward);
+  }
+  else if(Controller1.ButtonL2.pressing()){
+    MotorLift.spin(reverse);
+  }
+  else{
+    MotorLift.stop();
+  }
+}
+
+void ClawPositionController(){
+  bool NowY = Controller1.ButtonY.pressing();
+  if(!LastY &amp;&amp; NowY){
+    if(Take){
+      MotorClawPosition.spinFor(reverse, 450, degrees, false);
+    }
+    else if(!Take){
+      MotorClawPosition.spinFor(forward, 450, degrees, false);
+    }
+    Take = !Take;
+  }
+  LastY = NowY;
+}
+
+void Controller(){
+  while(1){
+    Calculate();
+    LeftMotorController();
+    RightMotorController();
+    ClawController();
+    LiftController();
+    ToggleController();
+    ClawPositionController();
+    wait(20, msec);
+  }
+}
+
+void AutoLift(double Height){
+  if(Height &gt;= MaxLiftHeight){
+    Height = MaxLiftHeight - 1;
+  }
+  double MotorLiftDegree = Height - CurrentLiftPosition;
+  CurrentLiftPosition = Height;
+  MotorLift.spinFor(forward, MotorLiftDegree, degrees, true);
+}
+
+void AutoDirection(double Number){
+  double MotorDirectionDegree = ((Number &gt; 0) ? (Number - 9) : (Number + 9)) * 360 / (2 * M_PI * WheelRadius);
+  MotorGroupLeft.setVelocity(36, percent);
+  MotorGroupRight.setVelocity(36, percent);
+  MotorGroupLeft.spinFor(forward, MotorDirectionDegree, degrees, false);
+  MotorGroupRight.spinFor(forward, MotorDirectionDegree, degrees, true);
+  wait(0.5, seconds);
+}
+
+void AutoTurn(double Number){
+  double MotorTurnDegree = Number * TrackWidth / (2 * WheelRadius);
+  MotorGroupLeft.setVelocity(50, percent);
+  MotorGroupRight.setVelocity(50, percent);
+  MotorGroupLeft.spinFor(forward, MotorTurnDegree, degrees, false);
+  MotorGroupRight.spinFor(reverse, MotorTurnDegree, degrees, true);
+  wait(0.5, seconds);
+}
+
+void AutoClawPosition(){
+  MotorClawPosition.resetPosition();
+  if(AutoTake){
+    MotorClawPosition.spinFor(forward, 450, degrees, false);
+  }
+  else if(!AutoTake){
+    MotorClawPosition.spinFor(reverse, 450, degrees, false);
+  }
+}
+
+void AutoClaw(){
+  if(Holding){
+    MotorClaw.spinFor(forward, 225, degrees, true);
+    Holding = false;
+  }
+  else if(!Holding){
+    MotorClaw.spinFor(reverse, 225, degrees, true);
+    Holding = true;
+  }
+}
+
+void AutoToggleBlue(){
+  MotorToggle.spinFor(forward, 90, degrees, true);
+  wait(0.5, seconds);
+}
+
+void AutoToggleRed(){
+  MotorToggle.spinFor(forward, 180, degrees, true);
+  wait(0.5, seconds);
+}
+
+void AutoLeft(){
+  AutoLift(6);
+  AutoDirection(24);
+  AutoTurn(-90);
+  AutoDirection(24);
+  AutoLift(3);
+  AutoClaw();
+  AutoLift(6);
+  AutoDirection(-24);
+  AutoTurn(45);
+  AutoDirection(34);
+  AutoLift(6);
+  AutoClaw();
+  AutoLift(12);
+  AutoTurn(-130);
+  AutoDirection(24);
+  AutoLift(3);
+  AutoClaw();
+}
+
+void AutoRight(){
+  AutoLift(6);
+  AutoDirection(24);
+  AutoTurn(90);
+  AutoDirection(24);
+  AutoLift(3);
+  AutoClaw();
+  AutoLift(6);
+  AutoDirection(-24);
+  AutoTurn(-45);
+  AutoDirection(34);
+  AutoLift(6);
+  AutoClaw();
+  AutoLift(12);
+  AutoTurn(130);
+  AutoDirection(24);
+  AutoLift(3);
+  AutoClaw();
+}
+
+void AutoLeftBlue(){
+  AutoToggleBlue();
+  AutoLeft();
+}
+
+void AutoRightBlue(){
+  AutoToggleBlue();
+  AutoRight();
+}
+
+void AutoLeftRed(){
+  AutoToggleRed();
+  AutoLeft();
+}
+
+void AutoRightRed(){
+  AutoToggleRed();
+  AutoRight();
+}
+
+void AutoMatch(){
+  if(Team &amp;&amp; Side){
+    AutoRightBlue();
+  }
+  else if(!Team &amp;&amp; Side){
+    AutoRightRed();
+  }
+  else if(Team &amp;&amp; !Side){
+    AutoLeftBlue();
+  }
+  else if(!Team &amp;&amp; !Side){
+    AutoLeftRed();
+  }
+}
+
+void AutoSkill(){
+  if(Team){
+    AutoToggleBlue();
+  }
+  else if(!Team){
+    AutoToggleRed();
+  }
+  AutoRight();
+}
+
+void ControllerDisplay(){
+  while(!Competition.isEnabled()){
+    Controller1.Screen.setCursor(1, 3);
+    Controller1.Screen.print((Team) ? "BLUE " : "RED  ");
+    Controller1.Screen.setCursor(1, 9);
+    Controller1.Screen.print((Side) ? "RIGHT  " : "LEFT  ");
+    Controller1.Screen.setCursor(2, 3);
+    Controller1.Screen.print((Skills) ? "SKILLS  " : "AUTO    ");
+    wait(100, msec);
+  }
+}
+
+void Up(){
+  Team = !Team;
+}
+
+void Left(){
+  Side = !Side;
+}
+
+void Right(){
+  Skills = !Skills;
+}
+
+void preAutonomous(void){
+  // actions to do when the program starts
+  Declaration();
+  thread PreAutonomousDisplayThread = thread(PreAutonomousDisplay);
+  thread ControllerDisplayThread = thread(ControllerDisplay);
+  Controller1.ButtonUp.pressed(Up);
+  Controller1.ButtonLeft.pressed(Left);
+  Controller1.ButtonRight.pressed(Right);
+}
+
+void autonomous(void){
+  Brain.Screen.clearScreen();
+  Brain.Screen.print("autonomous code");
+  // place automonous code here
+  if(Skills){
+    AutoSkill();
+    return;
+  }
+  AutoMatch();
+}
+
+void userControl(void){
+  Brain.Screen.clearScreen();
+  // place driver control in this while loop
+  Controller();
+}
+
+int main(){
+  // Initializing Robot Configuration. DO NOT REMOVE!
+  vexcodeInit();
+  thread DisplayThread = thread(Display);
+  // Set up callbacks for autonomous and driver control periods.
+  Competition.autonomous(autonomous);
+  Competition.drivercontrol(userControl);
+
+  // Run the pre-autonomous function.
+  preAutonomous();
+
+  // Prevent main from exiting with an infinite loop.
+  while (true) {
+    wait(100, msec);
+  }
+}</code></pre>
+</section>
+</div></main>
+<footer><div class="w">MIT License · Copyright (c) 2026 VEX V5 Team 73314A</div></footer>
+<textarea id="v5" hidden>{"mode":"Text","hardwareTarget":"brain","textContent":"#pragma region VEXcode Generated Robot Configuration\n// Make sure all required headers are included.\n#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\n#include &lt;stdbool.h&gt;\n#include &lt;math.h&gt;\n#include &lt;string.h&gt;\n\n\n#include \"vex.h\"\n\nusing namespace vex;\n\n// Brain should be defined by default\nbrain Brain;\n\n\n// START V5 MACROS\n#define waitUntil(condition)                                                   \\\n  do {                                                                         \\\n    wait(5, msec);                                                             \\\n  } while (!(condition))\n\n#define repeat(iterations)                                                     \\\n  for (int iterator = 0; iterator &lt; iterations; iterator++)\n// END V5 MACROS\n\n\n// Robot configuration code.\ncontroller Controller1 = controller(primary);\nmotor MotorGroupLeftMotorA = motor(PORT1, ratio18_1, false);\nmotor MotorGroupLeftMotorB = motor(PORT2, ratio18_1, true);\nmotor_group MotorGroupLeft = motor_group(MotorGroupLeftMotorA, MotorGroupLeftMotorB);\n\nmotor MotorGroupRightMotorA = motor(PORT3, ratio18_1, true);\nmotor MotorGroupRightMotorB = motor(PORT4, ratio18_1, false);\nmotor_group MotorGroupRight = motor_group(MotorGroupRightMotorA, MotorGroupRightMotorB);\n\nmotor MotorClawPosition = motor(PORT9, ratio18_1, false);\n\nmotor MotorToggle = motor(PORT7, ratio18_1, false);\n\nmotor MotorClaw = motor(PORT8, ratio18_1, false);\n\nmotor MotorLiftMotorA = motor(PORT5, ratio18_1, false);\nmotor MotorLiftMotorB = motor(PORT6, ratio18_1, true);\nmotor_group MotorLift = motor_group(MotorLiftMotorA, MotorLiftMotorB);\n\n\n\n// generating and setting random seed\nvoid initializeRandomSeed(){\n  int systemTime = Brain.Timer.systemHighResolution();\n  double batteryCurrent = Brain.Battery.current();\n  double batteryVoltage = Brain.Battery.voltage(voltageUnits::mV);\n\n  // Combine these values into a single integer\n  int seed = int(batteryVoltage + batteryCurrent * 100) + systemTime;\n\n  // Set the seed\n  srand(seed);\n}\n\n\n\nvoid vexcodeInit() {\n\n  //Initializing random seed.\n  initializeRandomSeed(); \n}\n\n\n// Helper to make playing sounds from the V5 in VEXcode easier and\n// keeps the code cleaner by making it clear what is happening.\nvoid playVexcodeSound(const char *soundName) {\n  printf(\"VEXPlaySound:%s\\n\", soundName);\n  wait(5, msec);\n}\n\n\n\n// define variable for remote controller enable/disable\nbool RemoteControlCodeEnabled = true;\n\n#pragma endregion VEXcode Generated Robot Configuration\n\n// ----------------------------------------------------------------------------\n//                                                                            \n//    Project:                                               \n//    Author:\n//    Created:\n//    Configuration:        \n//                                                                            \n// ----------------------------------------------------------------------------\n\n// Include the V5 Library\n#include \"vex.h\"\n\n// Allows for easier use of the VEX Library\nusing namespace vex;\n\n// Begin project code\n\nint LeftSpeed, RightSpeed;\ndouble MaxLiftHeight;\ndouble WheelRadius = 2;\ndouble TrackWidth = 13.5;\ndouble CurrentLiftPosition = 0;\nbool IsSpinning = false;\nbool LastB = false;\nbool LastY = false;\nbool Team = false;\nbool Side = false;\nbool Take = true;\nbool AutoTake = true;\nbool Skills = false;\nbool Holding = true;\ncompetition Competition;\n\nvoid DriveDeclaration(){\n  MotorGroupLeft.setStopping(brake);\n  MotorGroupLeft.stop();\n  MotorGroupRight.setStopping(brake);\n  MotorGroupRight.stop();\n}\n\nvoid LiftDeclaration(){\n  MotorLift.setStopping(hold);\n  MotorLift.stop();\n  MotorLift.setVelocity(60, percent);\n  MotorLift.setMaxTorque(100, percent);\n  MotorLift.resetPosition();  \n}\n\nvoid ToggleDeclaration(){\n  MotorToggle.setVelocity(80, percent);\n  MotorToggle.setStopping(brake);\n  MotorToggle.stop();\n}\n\nvoid ClawDeclaration(){\n  MotorClaw.setVelocity(80, percent);\n  MotorClaw.setStopping(brake);\n  MotorClaw.stop();\n}\n\nvoid ClawPositionDeclaration(){\n  MotorClawPosition.setMaxTorque(100, percent);\n  MotorClawPosition.setVelocity(90, percent);\n  MotorClawPosition.setStopping(hold);\n  MotorClawPosition.stop();\n}\n\nvoid Declaration(){\n  RemoteControlCodeEnabled = false;\n  DriveDeclaration();\n  LiftDeclaration();\n  ClawDeclaration();\n  ToggleDeclaration();\n  ClawPositionDeclaration();\n}\n\nvoid Display(){\n  while(1){\n    Controller1.Screen.setCursor(3, 3);\n    Controller1.Screen.print(\"73314A      \");\n    wait(500, msec);\n  }\n}\n\nvoid PreAutonomousDisplay(){\n  Brain.Screen.clearScreen();\n  Brain.Screen.setCursor(1, 6);\n  Brain.Screen.print(\"PreAutonomous\");\n}\n\nvoid Calculate(){\n  LeftSpeed = Controller1.Axis3.position() + Controller1.Axis1.position();\n  RightSpeed = Controller1.Axis3.position() - Controller1.Axis1.position();\n}\n\nvoid LeftMotorController(){\n  if(abs(LeftSpeed) &gt; 2){\n      MotorGroupLeft.setVelocity(LeftSpeed * 0.5, percent);\n      MotorGroupLeft.spin(forward);\n    }\n    else{\n      MotorGroupLeft.stop();\n    }\n}\n\nvoid RightMotorController(){\n  if(abs(RightSpeed) &gt; 2){\n      MotorGroupRight.setVelocity(RightSpeed * 0.5, percent);\n      MotorGroupRight.spin(forward);\n    }\n    else{\n      MotorGroupRight.stop();\n    }\n}\n\nvoid ToggleController(){\n  bool NowB = Controller1.ButtonB.pressing();\n  if(NowB &amp;&amp; !LastB){         \n    IsSpinning = !IsSpinning;  \n    if(IsSpinning){\n      MotorToggle.spin(forward);\n    }\n    else{ \n      MotorToggle.stop();\n    }\n  }\n  LastB = NowB;\n}\n\nvoid ClawController(){\n  if(Controller1.ButtonR1.pressing()){\n    MotorClaw.spin(reverse);\n  }\n  else if(Controller1.ButtonR2.pressing()){\n    MotorClaw.spin(forward);\n  }\n  else{\n    MotorClaw.stop();\n  }\n}\n\nvoid LiftController(){\n  if(Controller1.ButtonL1.pressing()){\n    MotorLift.spin(forward);\n  }\n  else if(Controller1.ButtonL2.pressing()){\n    MotorLift.spin(reverse);\n  }\n  else{\n    MotorLift.stop();\n  }\n}\n\nvoid ClawPositionController(){\n  bool NowY = Controller1.ButtonY.pressing();\n  if(!LastY &amp;&amp; NowY){\n    if(Take){\n      MotorClawPosition.spinFor(reverse, 450, degrees, false);\n    }\n    else if(!Take){\n      MotorClawPosition.spinFor(forward, 450, degrees, false);\n    }\n    Take = !Take;\n  }\n  LastY = NowY;\n}\n\nvoid Controller(){\n  while(1){\n    Calculate();\n    LeftMotorController();\n    RightMotorController();\n    ClawController();\n    LiftController();\n    ToggleController();\n    ClawPositionController();\n    wait(20, msec);\n  }\n}\n\nvoid AutoLift(double Height){\n  if(Height &gt;= MaxLiftHeight){\n    Height = MaxLiftHeight - 1;\n  }\n  double MotorLiftDegree = Height - CurrentLiftPosition;\n  CurrentLiftPosition = Height;\n  MotorLift.spinFor(forward, MotorLiftDegree, degrees, true);\n}\n\nvoid AutoDirection(double Number){\n  double MotorDirectionDegree = ((Number &gt; 0) ? (Number - 9) : (Number + 9)) * 360 / (2 * M_PI * WheelRadius);\n  MotorGroupLeft.setVelocity(36, percent);\n  MotorGroupRight.setVelocity(36, percent);\n  MotorGroupLeft.spinFor(forward, MotorDirectionDegree, degrees, false);\n  MotorGroupRight.spinFor(forward, MotorDirectionDegree, degrees, true);\n  wait(0.5, seconds);\n}\n\nvoid AutoTurn(double Number){\n  double MotorTurnDegree = Number * TrackWidth / (2 * WheelRadius);\n  MotorGroupLeft.setVelocity(50, percent);\n  MotorGroupRight.setVelocity(50, percent);\n  MotorGroupLeft.spinFor(forward, MotorTurnDegree, degrees, false);\n  MotorGroupRight.spinFor(reverse, MotorTurnDegree, degrees, true);\n  wait(0.5, seconds);\n}\n\nvoid AutoClawPosition(){\n  MotorClawPosition.resetPosition();\n  if(AutoTake){\n    MotorClawPosition.spinFor(forward, 450, degrees, false);\n  }\n  else if(!AutoTake){\n    MotorClawPosition.spinFor(reverse, 450, degrees, false);\n  }\n}\n\nvoid AutoClaw(){\n  if(Holding){\n    MotorClaw.spinFor(forward, 225, degrees, true);\n    Holding = false;\n  }\n  else if(!Holding){\n    MotorClaw.spinFor(reverse, 225, degrees, true);\n    Holding = true;\n  }\n}\n\nvoid AutoToggleBlue(){\n  MotorToggle.spinFor(forward, 90, degrees, true);\n  wait(0.5, seconds);\n}\n\nvoid AutoToggleRed(){\n  MotorToggle.spinFor(forward, 180, degrees, true);\n  wait(0.5, seconds);\n}\n\nvoid AutoLeft(){\n  AutoLift(6);\n  AutoDirection(24);\n  AutoTurn(-90);\n  AutoDirection(24);\n  AutoLift(3);\n  AutoClaw();\n  AutoLift(6);\n  AutoDirection(-24);\n  AutoTurn(45);\n  AutoDirection(34);\n  AutoLift(6);\n  AutoClaw();\n  AutoLift(12);\n  AutoTurn(-130);\n  AutoDirection(24);\n  AutoLift(3);\n  AutoClaw();\n}\n\nvoid AutoRight(){\n  AutoLift(6);\n  AutoDirection(24);\n  AutoTurn(90);\n  AutoDirection(24);\n  AutoLift(3);\n  AutoClaw();\n  AutoLift(6);\n  AutoDirection(-24);\n  AutoTurn(-45);\n  AutoDirection(34);\n  AutoLift(6);\n  AutoClaw();\n  AutoLift(12);\n  AutoTurn(130);\n  AutoDirection(24);\n  AutoLift(3);\n  AutoClaw();\n}\n\nvoid AutoLeftBlue(){\n  AutoToggleBlue();\n  AutoLeft();\n}\n\nvoid AutoRightBlue(){\n  AutoToggleBlue();\n  AutoRight();\n}\n\nvoid AutoLeftRed(){\n  AutoToggleRed();\n  AutoLeft();\n}\n\nvoid AutoRightRed(){\n  AutoToggleRed();\n  AutoRight();\n}\n\nvoid AutoMatch(){\n  if(Team &amp;&amp; Side){\n    AutoRightBlue();\n  }\n  else if(!Team &amp;&amp; Side){\n    AutoRightRed();\n  }\n  else if(Team &amp;&amp; !Side){\n    AutoLeftBlue();\n  }\n  else if(!Team &amp;&amp; !Side){\n    AutoLeftRed();\n  }\n}\n\nvoid AutoSkill(){\n  if(Team){\n    AutoToggleBlue();\n  }\n  else if(!Team){\n    AutoToggleRed();\n  }\n  AutoRight();\n}\n\nvoid ControllerDisplay(){\n  while(!Competition.isEnabled()){\n    Controller1.Screen.setCursor(1, 3);\n    Controller1.Screen.print((Team) ? \"BLUE \" : \"RED  \");\n    Controller1.Screen.setCursor(1, 9);\n    Controller1.Screen.print((Side) ? \"RIGHT  \" : \"LEFT  \");\n    Controller1.Screen.setCursor(2, 3);\n    Controller1.Screen.print((Skills) ? \"SKILLS  \" : \"AUTO    \");\n    wait(100, msec);\n  }\n}\n\nvoid Up(){\n  Team = !Team;\n}\n\nvoid Left(){\n  Side = !Side;\n}\n\nvoid Right(){\n  Skills = !Skills;\n}\n\nvoid preAutonomous(void){\n  // actions to do when the program starts\n  Declaration();\n  thread PreAutonomousDisplayThread = thread(PreAutonomousDisplay);\n  thread ControllerDisplayThread = thread(ControllerDisplay);\n  Controller1.ButtonUp.pressed(Up);\n  Controller1.ButtonLeft.pressed(Left);\n  Controller1.ButtonRight.pressed(Right);\n}\n\nvoid autonomous(void){\n  Brain.Screen.clearScreen();\n  Brain.Screen.print(\"autonomous code\");\n  // place automonous code here\n  if(Skills){\n    AutoSkill();\n    return;\n  }\n  AutoMatch();\n}\n\nvoid userControl(void){\n  Brain.Screen.clearScreen();\n  // place driver control in this while loop\n  Controller();\n}\n\nint main(){\n  // Initializing Robot Configuration. DO NOT REMOVE!\n  vexcodeInit();\n  thread DisplayThread = thread(Display);\n  // Set up callbacks for autonomous and driver control periods.\n  Competition.autonomous(autonomous);\n  Competition.drivercontrol(userControl);\n\n  // Run the pre-autonomous function.\n  preAutonomous();\n\n  // Prevent main from exiting with an infinite loop.\n  while (true) {\n    wait(100, msec);\n  }\n}","textLanguage":"cpp","robotConfig":[{"port":[],"name":"Controller1","customName":false,"deviceType":"Controller","deviceClass":"controller","setting":{"left":"","leftDir":"false","right":"","rightDir":"false","upDown":"","upDownDir":"false","xB":"","xBDir":"false","drive":"none","id":"primary"},"triportSourcePort":22},{"port":[1,2],"name":"MotorGroupLeft","customName":true,"deviceType":"MotorGroup","deviceClass":"motor_group","setting":{"fwd":"forward","rev":"reverse","gear":"ratio18_1","motor_a_reversed":"false","motor_b_reversed":"true"},"triportSourcePort":22},{"port":[3,4],"name":"MotorGroupRight","customName":true,"deviceType":"MotorGroup","deviceClass":"motor_group","setting":{"fwd":"forward","rev":"reverse","gear":"ratio18_1","motor_a_reversed":"true","motor_b_reversed":"false"},"triportSourcePort":22},{"port":[9],"name":"MotorClawPosition","customName":true,"deviceType":"Motor","deviceClass":"motor","setting":{"reversed":"false","fwd":"forward","rev":"reverse","gear":"ratio18_1","id":"partner"},"triportSourcePort":22},{"port":[7],"name":"MotorToggle","customName":true,"deviceType":"Motor","deviceClass":"motor","setting":{"reversed":"false","fwd":"forward","rev":"reverse","gear":"ratio18_1","id":"partner"},"triportSourcePort":22},{"port":[8],"name":"MotorClaw","customName":true,"deviceType":"Motor","deviceClass":"motor","setting":{"reversed":"false","fwd":"forward","rev":"reverse","gear":"ratio18_1","id":"partner"},"triportSourcePort":22},{"port":[5,6],"name":"MotorLift","customName":true,"deviceType":"MotorGroup","deviceClass":"motor_group","setting":{"fwd":"forward","rev":"reverse","gear":"ratio18_1","motor_a_reversed":"false","motor_b_reversed":"true"},"triportSourcePort":22}],"slot":0,"platform":"V5","sdkVersion":"20240802.15.00.00","appVersion":"4.68.0","minVersion":"4.60.0","fileFormat":"2.0.0","targetBrainGen":"First","v5Sounds":[{"name":"game over","url":"static/sounds/mixkit-arcade-retro-game-over-213.wav"}],"v5SoundsEnabled":false,"aiVisionSettings":{"colors":[],"codes":[],"tags":true,"AIObjects":true,"AIObjectModel":[],"aiModelDropDownValue":null},"target":"Physical"}</textarea>
+<div id="toast" role="status">Đã copy</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+{
+const t=document.getElementById('toast');
+const cp=async(s,msg)=>{try{await navigator.clipboard.writeText(s);t.textContent=msg}catch(e){t.textContent='Trình duyệt chặn copy, hãy bôi đen và Ctrl+C'}t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const src=document.getElementById('src').textContent;
+document.getElementById('cpCpp').onclick=()=>cp(src,'Đã copy code C++');
+document.getElementById('cpCpp2').onclick=()=>cp(src,'Đã copy code C++');
+document.getElementById('cpV5').onclick=()=>cp(document.getElementById('v5').value,'Đã copy Competition.v5cpp');
+try{hljs.highlightElement(document.getElementById('src'))}catch(e){}
+}
+</script>
+</body>
+</html>

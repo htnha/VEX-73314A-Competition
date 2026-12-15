@@ -7,37 +7,39 @@ Mã nguồn thi đấu (Competition template) của đội **73314A**, viết b�
 
 | Tệp | Mô tả |
 |---|---|
-| `Competition.v5cpp` | Dự án VEXcode V5 gốc: mở trực tiếp bằng VEXcode V5 (4.60 trở lên). *Original VEXcode V5 project.* |
-| `src/main.cpp` | Cùng mã nguồn, tách ra dạng `.cpp` để đọc trên GitHub. *Same code as plain C++ for reading.* |
+| `Competition.v5cpp` | Dự án VEXcode V5 dùng khi thi đấu: mở trực tiếp bằng VEXcode V5 (4.60 trở lên). *Competition project.* |
+| `src/main.cpp` | Cùng mã nguồn Competition, dạng `.cpp` để đọc trên GitHub. *Same code as plain C++.* |
+| `tests/Test_73314A.v5cpp` | Bản test để luyện tập không cần Field Control. *Practice/test project.* |
+| `tests/test_main.cpp` | Mã nguồn của bản test, dạng `.cpp`. |
 
 ## Robot
 
-- **Toggle** (phía sau / rear): xoay để chọn màu đội (xanh 90°, đỏ 180°).
-- **Cascade lift** (giữa / middle): 2 motor nâng hạ.
+- **Toggle** (phía sau / rear): khí nén (pneumatic), bật/tắt bằng một van.
+- **Cascade lift** (giữa / middle): 2 motor nâng hạ, tính chiều cao theo inch (tối đa 45").
 - **Claw** (phía trước / front): kẹp + motor xoay vị trí kẹp.
 - Khung gầm 4 motor, chạy kiểu arcade. *4-motor arcade drivetrain.*
 
-## Cổng motor / Motor ports
+## Cổng / Ports
 
 | Cổng | Thiết bị | Ghi chú |
 |---|---|---|
-| 1, 2 | `MotorGroupLeft` | Bánh trái (motor 2 đảo chiều) |
-| 3, 4 | `MotorGroupRight` | Bánh phải (motor 3 đảo chiều) |
+| 11, 12 | `MotorGroupLeft` | Bánh trái (motor 12 đảo chiều) |
+| 19, 20 | `MotorGroupRight` | Bánh phải (motor 19 đảo chiều) |
 | 5, 6 | `MotorLift` | Cascade lift (motor 6 đảo chiều) |
-| 7 | `MotorToggle` | Toggle |
-| 8 | `MotorClaw` | Kẹp |
+| 8 | `MotorClaw` | Kẹp (đảo chiều) |
 | 9 | `MotorClawPosition` | Xoay vị trí kẹp |
+| 3-wire H | `DigitalOutToggle` | Van khí nén của toggle |
 
-Tất cả dùng hộp số 18:1 (green). *All motors use 18:1 cartridges.*
+Tất cả motor dùng hộp số 18:1 (green). *All motors use 18:1 cartridges.*
 
 ## Điều khiển / Controls
 
 | Nút | Chức năng |
 |---|---|
-| Axis 3 / Axis 1 | Tiến-lùi / rẽ (arcade, 50% tốc độ) |
+| Axis 3 / Axis 1 | Tiến-lùi / rẽ (arcade, 90% tốc độ) |
 | L1 / L2 | Nâng / hạ lift |
 | R1 / R2 | Mở / đóng kẹp |
-| B | Bật/tắt toggle quay liên tục |
+| B | Bật/tắt toggle khí nén |
 | Y | Xoay kẹp 450° qua lại |
 
 **Trước trận (pre-auton)**, chọn chương trình tự động trên tay cầm:
@@ -48,11 +50,13 @@ Tất cả dùng hộp số 18:1 (green). *All motors use 18:1 cartridges.*
 | Left | Vị trí: LEFT ↔ RIGHT |
 | Right | Chế độ: AUTO ↔ SKILLS |
 
+**Bản test** có thêm: nút **A** chạy auto rồi chuyển sang lái tay, nút **X** vào thẳng lái tay, và dòng hiện độ lift trên tay cầm.
+
 ## Tự động / Autonomous
 
 - `AutoMatch()`: chạy theo đội + vị trí đã chọn (`AutoLeft/RightRed/Blue`).
-- `AutoSkill()`: chỉnh toggle theo màu đội rồi chạy `AutoRight()`.
-- Hàm hỗ trợ: `AutoDirection(inch)`, `AutoTurn(độ)`, `AutoLift(chiều cao)`, `AutoClaw()`.
+- `AutoSkill()`: bật toggle rồi chạy `AutoRight()`.
+- Hàm hỗ trợ: `AutoDirection(inch)`, `AutoTurn(độ)`, `AutoLift(inch)`, `AutoClaw()`.
 
 ## Giấy phép / License
 

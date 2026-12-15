@@ -28,24 +28,23 @@ brain Brain;
 
 // Robot configuration code.
 controller Controller1 = controller(primary);
-motor MotorGroupLeftMotorA = motor(PORT1, ratio18_1, false);
-motor MotorGroupLeftMotorB = motor(PORT2, ratio18_1, true);
+motor MotorGroupLeftMotorA = motor(PORT11, ratio18_1, false);
+motor MotorGroupLeftMotorB = motor(PORT12, ratio18_1, true);
 motor_group MotorGroupLeft = motor_group(MotorGroupLeftMotorA, MotorGroupLeftMotorB);
 
-motor MotorGroupRightMotorA = motor(PORT3, ratio18_1, true);
-motor MotorGroupRightMotorB = motor(PORT4, ratio18_1, false);
+motor MotorGroupRightMotorA = motor(PORT19, ratio18_1, true);
+motor MotorGroupRightMotorB = motor(PORT20, ratio18_1, false);
 motor_group MotorGroupRight = motor_group(MotorGroupRightMotorA, MotorGroupRightMotorB);
 
 motor MotorClawPosition = motor(PORT9, ratio18_1, false);
 
-motor MotorToggle = motor(PORT7, ratio18_1, false);
-
-motor MotorClaw = motor(PORT8, ratio18_1, false);
+motor MotorClaw = motor(PORT8, ratio18_1, true);
 
 motor MotorLiftMotorA = motor(PORT5, ratio18_1, false);
 motor MotorLiftMotorB = motor(PORT6, ratio18_1, true);
 motor_group MotorLift = motor_group(MotorLiftMotorA, MotorLiftMotorB);
 
+digital_out DigitalOutToggle = digital_out(Brain.ThreeWirePort.H);
 
 
 // generating and setting random seed
@@ -102,11 +101,12 @@ using namespace vex;
 // Begin project code
 
 int LeftSpeed, RightSpeed;
-double MaxLiftHeight;
+double LiftInchDegree = 360 / 3; 
+double MaxLiftHeight = 45;
 double WheelRadius = 2;
 double TrackWidth = 13.5;
 double CurrentLiftPosition = 0;
-bool IsSpinning = false;
+bool EnableToggle = false;
 bool Team = false;
 bool Side = false;
 bool Take = true;
@@ -125,15 +125,9 @@ void DriveDeclaration(){
 void LiftDeclaration(){
   MotorLift.setStopping(hold);
   MotorLift.stop();
-  MotorLift.setVelocity(60, percent);
+  MotorLift.setVelocity(100, percent);
   MotorLift.setMaxTorque(100, percent);
   MotorLift.resetPosition();  
-}
-
-void ToggleDeclaration(){
-  MotorToggle.setVelocity(80, percent);
-  MotorToggle.setStopping(brake);
-  MotorToggle.stop();
 }
 
 void ClawDeclaration(){
@@ -154,7 +148,6 @@ void Declaration(){
   DriveDeclaration();
   LiftDeclaration();
   ClawDeclaration();
-  ToggleDeclaration();
   ClawPositionDeclaration();
 }
 
@@ -179,7 +172,7 @@ void Calculate(){
 
 void LeftMotorController(){
   if(abs(LeftSpeed) > 2){
-      MotorGroupLeft.setVelocity(LeftSpeed * 0.5, percent);
+      MotorGroupLeft.setVelocity(LeftSpeed * 0.9, percent);
       MotorGroupLeft.spin(forward);
     }
     else{
@@ -189,7 +182,7 @@ void LeftMotorController(){
 
 void RightMotorController(){
   if(abs(RightSpeed) > 2){
-      MotorGroupRight.setVelocity(RightSpeed * 0.5, percent);
+      MotorGroupRight.setVelocity(RightSpeed * 0.9, percent);
       MotorGroupRight.spin(forward);
     }
     else{
@@ -198,13 +191,8 @@ void RightMotorController(){
 }
 
 void ToggleController(){
-  IsSpinning = !IsSpinning;
-  if(IsSpinning){
-    MotorToggle.spin(forward);
-  }
-  else{
-    MotorToggle.stop();
-  }
+  DigitalOutToggle.set(!EnableToggle);
+  EnableToggle = !EnableToggle;
 }
 
 void ClawController(){
@@ -256,27 +244,27 @@ void AutoLift(double Height){
   if(Height >= MaxLiftHeight){
     Height = MaxLiftHeight - 1;
   }
-  double MotorLiftDegree = Height - CurrentLiftPosition;
+  double MotorLiftDegree = (Height - CurrentLiftPosition) * LiftInchDegree;
   CurrentLiftPosition = Height;
   MotorLift.spinFor(forward, MotorLiftDegree, degrees, true);
 }
 
 void AutoDirection(double Number){
   double MotorDirectionDegree = ((Number > 0) ? (Number - 9) : (Number + 9)) * 360 / (2 * M_PI * WheelRadius);
-  MotorGroupLeft.setVelocity(36, percent);
-  MotorGroupRight.setVelocity(36, percent);
+  MotorGroupLeft.setVelocity(60, percent);
+  MotorGroupRight.setVelocity(60, percent);
   MotorGroupLeft.spinFor(forward, MotorDirectionDegree, degrees, false);
   MotorGroupRight.spinFor(forward, MotorDirectionDegree, degrees, true);
-  wait(0.5, seconds);
+  wait(0.2, seconds);
 }
 
 void AutoTurn(double Number){
   double MotorTurnDegree = Number * TrackWidth / (2 * WheelRadius);
-  MotorGroupLeft.setVelocity(50, percent);
-  MotorGroupRight.setVelocity(50, percent);
+  MotorGroupLeft.setVelocity(90, percent);
+  MotorGroupRight.setVelocity(90, percent);
   MotorGroupLeft.spinFor(forward, MotorTurnDegree, degrees, false);
   MotorGroupRight.spinFor(reverse, MotorTurnDegree, degrees, true);
-  wait(0.5, seconds);
+  wait(0.2, seconds);
 }
 
 void AutoClawPosition(){
@@ -291,23 +279,25 @@ void AutoClawPosition(){
 
 void AutoClaw(){
   if(Holding){
-    MotorClaw.spinFor(forward, 225, degrees, true);
+    MotorClaw.spinFor(forward, 225, degrees, false);
     Holding = false;
   }
   else if(!Holding){
-    MotorClaw.spinFor(reverse, 225, degrees, true);
+    MotorClaw.spinFor(reverse, 225, degrees, false);
     Holding = true;
   }
 }
 
 void AutoToggleBlue(){
-  MotorToggle.spinFor(forward, 90, degrees, true);
-  wait(0.5, seconds);
+  DigitalOutToggle.set(!EnableToggle);
+  EnableToggle = !EnableToggle;
+  wait(0.2, seconds);
 }
 
 void AutoToggleRed(){
-  MotorToggle.spinFor(forward, 180, degrees, true);
-  wait(0.5, seconds);
+  DigitalOutToggle.set(!EnableToggle);
+  EnableToggle = !EnableToggle;
+  wait(0.2, seconds);
 }
 
 void AutoLeft(){
@@ -407,6 +397,18 @@ void ControllerDisplay(){
   }
 }
 
+void Up(){
+  Team = !Team;
+}
+
+void Left(){
+  Side = !Side;
+}
+
+void Right(){
+  Skills = !Skills;
+}
+
 void preAutonomous(void){
   // actions to do when the program starts
   Declaration();
@@ -414,27 +416,9 @@ void preAutonomous(void){
   thread ControllerDisplayThread = thread(ControllerDisplay);
   Controller1.ButtonB.pressed(ToggleController);
   Controller1.ButtonY.pressed(ClawPositionController);
-  while(!Competition.isEnabled()){
-    if(Controller1.ButtonUp.pressing() && !Team){
-      Team = true;
-    }
-    else if(Controller1.ButtonUp.pressing() && Team){
-      Team = false;
-    }
-    if(Controller1.ButtonLeft.pressing() && !Side){
-      Side = true;
-    }
-    else if(Controller1.ButtonLeft.pressing() && Side){
-      Side = false;
-    }
-    if(Controller1.ButtonRight.pressing() && !Skills){
-      Skills = true;
-    }
-    else if(Controller1.ButtonRight.pressing() && Skills){
-      Skills = false;
-    }
-    wait(0.15, seconds);
-  }
+  Controller1.ButtonUp.pressed(Up);
+  Controller1.ButtonLeft.pressed(Left);
+  Controller1.ButtonRight.pressed(Right);
 }
 
 void autonomous(void){
