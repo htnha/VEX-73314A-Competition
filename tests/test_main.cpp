@@ -36,15 +36,14 @@ motor MotorGroupRightMotorA = motor(PORT19, ratio18_1, true);
 motor MotorGroupRightMotorB = motor(PORT20, ratio18_1, false);
 motor_group MotorGroupRight = motor_group(MotorGroupRightMotorA, MotorGroupRightMotorB);
 
-motor MotorClawPosition = motor(PORT9, ratio18_1, false);
-
 motor MotorClaw = motor(PORT8, ratio18_1, true);
 
 motor MotorLiftMotorA = motor(PORT5, ratio18_1, false);
 motor MotorLiftMotorB = motor(PORT6, ratio18_1, true);
 motor_group MotorLift = motor_group(MotorLiftMotorA, MotorLiftMotorB);
 
-digital_out DigitalOutToggle = digital_out(Brain.ThreeWirePort.H);
+motor MotorToggle = motor(PORT9, ratio18_1, false);
+
 
 
 // generating and setting random seed
@@ -106,7 +105,6 @@ double MaxLiftHeight = 45;
 double WheelRadius = 2;
 double TrackWidth = 13.5;
 double CurrentLiftPosition = 0;
-bool EnableToggle = false;
 bool Team = false;
 bool Side = false;
 bool Take = true;
@@ -138,19 +136,19 @@ void ClawDeclaration(){
   MotorClaw.stop();
 }
 
-void ClawPositionDeclaration(){
-  MotorClawPosition.setMaxTorque(100, percent);
-  MotorClawPosition.setVelocity(90, percent);
-  MotorClawPosition.setStopping(hold);
-  MotorClawPosition.stop();
+void ToggleDeclaration(){
+  MotorToggle.setVelocity(100, percent);
+  MotorToggle.setMaxTorque(100, percent);
+  MotorToggle.setStopping(brake);
+  MotorToggle.stop();
 }
 
 void Declaration(){
   RemoteControlCodeEnabled = false;
   DriveDeclaration();
   LiftDeclaration();
+  ToggleDeclaration();
   ClawDeclaration();
-  ClawPositionDeclaration();
 }
 
 void Display(){
@@ -176,7 +174,7 @@ void Calculate(){
 
 void LeftMotorController(){
   if(abs(LeftSpeed) > 2){
-      MotorGroupLeft.setVelocity(LeftSpeed * 0.9, percent);
+      MotorGroupLeft.setVelocity(LeftSpeed * 0.6, percent);
       MotorGroupLeft.spin(forward);
     }
     else{
@@ -186,7 +184,7 @@ void LeftMotorController(){
 
 void RightMotorController(){
   if(abs(RightSpeed) > 2){
-      MotorGroupRight.setVelocity(RightSpeed * 0.9, percent);
+      MotorGroupRight.setVelocity(RightSpeed * 0.6, percent);
       MotorGroupRight.spin(forward);
     }
     else{
@@ -195,8 +193,12 @@ void RightMotorController(){
 }
 
 void ToggleController(){
-  DigitalOutToggle.set(!EnableToggle);
-  EnableToggle = !EnableToggle;
+  if(Controller1.ButtonB.pressing()){
+    MotorToggle.spin(forward);
+  }
+  else{
+    MotorToggle.stop();
+  }
 }
 
 void ClawController(){
@@ -212,10 +214,11 @@ void ClawController(){
 }
 
 void LiftController(){
-  if(Controller1.ButtonL1.pressing()){
+  double LiftHeight = MotorLift.position(degrees) / 130;
+  if(Controller1.ButtonL1.pressing() && LiftHeight <= MaxLiftHeight){
     MotorLift.spin(forward);
   }
-  else if(Controller1.ButtonL2.pressing()){
+  else if(Controller1.ButtonL2.pressing() && LiftHeight >= -1){
     MotorLift.spin(reverse);
   }
   else{
@@ -223,21 +226,12 @@ void LiftController(){
   }
 }
 
-void ClawPositionController(){
-  if(Take){
-    MotorClawPosition.spinFor(reverse, 450, degrees, false);
-  }
-  else{
-    MotorClawPosition.spinFor(forward, 450, degrees, false);
-  }
-  Take = !Take;
-}
-
 void Controller(){
   while(1){
     Calculate();
     LeftMotorController();
     RightMotorController();
+    ToggleController();
     ClawController();
     LiftController();
     wait(1, msec);
@@ -271,16 +265,6 @@ void AutoTurn(double Number){
   wait(0.2, seconds);
 }
 
-void AutoClawPosition(){
-  MotorClawPosition.resetPosition();
-  if(AutoTake){
-    MotorClawPosition.spinFor(forward, 450, degrees, false);
-  }
-  else if(!AutoTake){
-    MotorClawPosition.spinFor(reverse, 450, degrees, false);
-  }
-}
-
 void AutoClaw(){
   if(Holding){
     MotorClaw.spinFor(forward, 225, degrees, false);
@@ -293,14 +277,12 @@ void AutoClaw(){
 }
 
 void AutoToggleBlue(){
-  DigitalOutToggle.set(!EnableToggle);
-  EnableToggle = !EnableToggle;
+  MotorToggle.spinFor(forward, 120, degrees, true);
   wait(0.2, seconds);
 }
 
 void AutoToggleRed(){
-  DigitalOutToggle.set(!EnableToggle);
-  EnableToggle = !EnableToggle;
+  MotorToggle.spinFor(forward, 240, degrees, true);
   wait(0.2, seconds);
 }
 
@@ -428,8 +410,6 @@ void preAutonomous(void){
   Declaration();
   thread PreAutonomousDisplayThread = thread(PreAutonomousDisplay);
   thread ControllerDisplayThread = thread(ControllerDisplay);
-  Controller1.ButtonB.pressed(ToggleController);
-  Controller1.ButtonY.pressed(ClawPositionController);
   Controller1.ButtonUp.pressed(Up);
   Controller1.ButtonLeft.pressed(Left);
   Controller1.ButtonRight.pressed(Right);
